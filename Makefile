@@ -135,13 +135,16 @@ validate-manifests:
 		exit 1; \
 	}
 	@set -e; \
+	kube_version=$$(kubectl version -o json | sed -n 's/.*"gitVersion": *"\(v[^"+-]*\).*/\1/p' | tail -n 1); \
+	test -n "$$kube_version" || { echo "could not read the cluster's Kubernetes version" >&2; exit 1; }; \
+	echo "Rendering for Kubernetes $$kube_version"; \
 	for chart in charts/*/ ; do \
 		chart_name=$$(basename "$$chart"); \
 		for values in $(VALUES_DIR)/*.yaml ; do \
 			values_name=$$(basename "$$values"); \
 			echo "Validating $$chart_name with $$values_name..."; \
 			tmp=$$(mktemp); \
-			helm template "validate-$$chart_name" "$$chart" -f "$$values" > "$$tmp"; \
+			helm template "validate-$$chart_name" "$$chart" -f "$$values" --kube-version "$$kube_version" > "$$tmp"; \
 			kubectl apply --dry-run=server --validate=true -f "$$tmp"; \
 			rm -f "$$tmp"; \
 		done; \

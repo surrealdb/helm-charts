@@ -1,0 +1,10 @@
+surrealdb-operator {{ .Chart.Version }} installed in namespace {{ .Release.Namespace }}.
+
+Install CRDs are applied from this chart's crds/ directory on first `helm install` only.
+On upgrade across versions that change CRDs, apply the new chart's crds/ with kubectl
+before `helm upgrade` (see the chart README Upgrade section).
+
+Default operator image: {{ include "surrealdb-operator.image" . }}
+
+Next steps:
+  kubectl get deployment -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}

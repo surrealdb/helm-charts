@@ -1,0 +1,87 @@
+# Default values for surrealdb-operator.
+
+# replicaCount -- Number of operator replicas
+replicaCount: 1
+
+# image -- Operator image
+image:
+  # image.repository -- Operator image repository
+  repository: ghcr.io/surrealdb/surrealdb-operator
+  # image.pullPolicy -- Image pull policy
+  pullPolicy: IfNotPresent
+  # image.tag -- Overrides the image tag whose default is the chart appVersion
+  tag: 0.1.0
+
+# imagePullSecrets -- Optional image pull secrets for private registries (empty by default)
+imagePullSecrets: []
+# nameOverride -- Override the chart name
+nameOverride: ""
+# fullnameOverride -- Override the full release name
+fullnameOverride: ""
+
+# serviceAccount -- ServiceAccount for the operator
+serviceAccount:
+  # serviceAccount.create -- Create a ServiceAccount for the operator
+  create: true
+  # serviceAccount.automount -- Automount API credentials
+  automount: true
+  # serviceAccount.annotations -- Annotations for the ServiceAccount
+  annotations: {}
+  # serviceAccount.name -- Name of an existing ServiceAccount to use (when create=false)
+  name: ""
+
+# podAnnotations -- Extra pod annotations
+podAnnotations: {}
+# podLabels -- Extra pod labels
+podLabels: {}
+
+# podSecurityContext -- Pod security context for the operator pod
+podSecurityContext:
+  # podSecurityContext.runAsNonRoot -- Require the operator to run as a non-root user
+  runAsNonRoot: true
+
+# securityContext -- Container security context for the manager container
+securityContext:
+  # securityContext.allowPrivilegeEscalation -- Allow privilege escalation in the manager container
+  allowPrivilegeEscalation: false
+  # securityContext.capabilities -- Linux capabilities for the manager container
+  capabilities:
+    # securityContext.capabilities.drop -- Capabilities to drop
+    drop:
+      - ALL
+
+# watchAllNamespaces -- When true, set WATCH_ALL_NAMESPACES=true on the manager
+watchAllNamespaces: true
+
+# crdGroup -- API group the operator watches. Empty keeps the production group
+# `operator.surrealdb.com`. Sandbox installs that install CRDs under a rewritten
+# group must set this to that group. The chart ClusterRole stays on the
+# production group; grant a Role or ClusterRole whose `apiGroups` match
+# `crdGroup` in the sandbox.
+crdGroup: ""
+
+# rustLog -- RUST_LOG value for the manager container
+# Example: info,surrealdb_operator=debug
+rustLog: info
+
+# resources -- Resource requests and limits for the manager container
+resources:
+  # resources.limits -- Resource limits for the manager container
+  limits:
+    # resources.limits.cpu -- CPU limit
+    cpu: 500m
+    # resources.limits.memory -- Memory limit
+    memory: 128Mi
+  # resources.requests -- Resource requests for the manager container
+  requests:
+    # resources.requests.cpu -- CPU request
+    cpu: 10m
+    # resources.requests.memory -- Memory request
+    memory: 64Mi
+
+# nodeSelector -- Node selector for the operator pod
+nodeSelector: {}
+# tolerations -- Tolerations for the operator pod
+tolerations: []
+# affinity -- Affinity for the operator pod
+affinity: {}

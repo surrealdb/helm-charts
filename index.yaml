@@ -443,4 +443,28 @@ entries:
     urls:
     - https://github.com/surrealdb/helm-charts/releases/download/surrealdb-0.1.0/surrealdb-0.1.0.tgz
     version: 0.1.0
-generated: "2026-07-20T04:09:11.207370282Z"
+  surrealdb-operator:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-10T14:30:56.712730039Z"
+    description: Kubernetes operator for SurrealDB.
+    digest: 053e3bbfc96b98f3b6daed899ccd86864cdba2a840c95678271a68953fb1b299
+    home: https://github.com/surrealdb/helm-charts
+    icon: https://raw.githubusercontent.com/surrealdb/surrealdb/main/img/icon.png
+    keywords:
+    - surrealdb
+    - surreal
+    - operator
+    - surrealds
+    kubeVersion: '>=1.34.0-0'
+    maintainers:
+    - name: surrealdb
+      url: https://github.com/surrealdb
+    name: surrealdb-operator
+    sources:
+    - https://github.com/surrealdb/helm-charts
+    type: application
+    urls:
+    - https://github.com/surrealdb/helm-charts/releases/download/surrealdb-operator-0.10.5/surrealdb-operator-0.10.5.tgz
+    version: 0.10.5
+generated: "2026-12-10T14:30:56.712804138Z"

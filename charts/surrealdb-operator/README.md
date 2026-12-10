@@ -1,6 +1,6 @@
 # surrealdb-operator Helm Chart
 
-![Version: 0.10.5](https://img.shields.io/badge/Version-0.10.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=flat-square)
+![Version: 0.10.5](https://img.shields.io/badge/Version-0.10.5-informational?style=for-the-badge) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=for-the-badge) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=for-the-badge)
 
 Kubernetes operator for SurrealDB.
 
@@ -111,23 +111,31 @@ ClusterRole is not rewritten.
 | affinity | object | `{}` | Affinity for the operator pod |
 | crdGroup | string | `""` | API group the operator watches. Empty keeps the production group `operator.surrealdb.com`. Sandbox installs that install CRDs under a rewritten group must set this to that group. The chart ClusterRole stays on the production group; grant a Role or ClusterRole whose `apiGroups` match `crdGroup` in the sandbox. |
 | fullnameOverride | string | `""` | Override the full release name |
+| image | object | `{"pullPolicy":"IfNotPresent","repository":"ghcr.io/surrealdb/surrealdb-operator","tag":"0.1.0"}` | Operator image |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
-| image.repository | string | `"PLACEHOLDER/surrealdb-operator"` | Operator image repository |
-| image.tag | string | `""` | Overrides the image tag whose default is the chart appVersion |
+| image.repository | string | `"ghcr.io/surrealdb/surrealdb-operator"` | Operator image repository |
+| image.tag | string | `"0.1.0"` | Overrides the image tag whose default is the chart appVersion |
 | imagePullSecrets | list | `[]` | Optional image pull secrets for private registries (empty by default) |
 | nameOverride | string | `""` | Override the chart name |
 | nodeSelector | object | `{}` | Node selector for the operator pod |
 | podAnnotations | object | `{}` | Extra pod annotations |
 | podLabels | object | `{}` | Extra pod labels |
-| podSecurityContext.runAsNonRoot | bool | `true` |  |
+| podSecurityContext | object | `{"runAsNonRoot":true}` | Pod security context for the operator pod |
+| podSecurityContext.runAsNonRoot | bool | `true` | Require the operator to run as a non-root user |
 | replicaCount | int | `1` | Number of operator replicas |
-| resources.limits.cpu | string | `"500m"` |  |
-| resources.limits.memory | string | `"128Mi"` |  |
-| resources.requests.cpu | string | `"10m"` |  |
-| resources.requests.memory | string | `"64Mi"` |  |
+| resources | object | `{"limits":{"cpu":"500m","memory":"128Mi"},"requests":{"cpu":"10m","memory":"64Mi"}}` | Resource requests and limits for the manager container |
+| resources.limits | object | `{"cpu":"500m","memory":"128Mi"}` | Resource limits for the manager container |
+| resources.limits.cpu | string | `"500m"` | CPU limit |
+| resources.limits.memory | string | `"128Mi"` | Memory limit |
+| resources.requests | object | `{"cpu":"10m","memory":"64Mi"}` | Resource requests for the manager container |
+| resources.requests.cpu | string | `"10m"` | CPU request |
+| resources.requests.memory | string | `"64Mi"` | Memory request |
 | rustLog | string | `"info"` | RUST_LOG value for the manager container Example: info,surrealdb_operator=debug |
-| securityContext.allowPrivilegeEscalation | bool | `false` |  |
-| securityContext.capabilities.drop[0] | string | `"ALL"` |  |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}` | Container security context for the manager container |
+| securityContext.allowPrivilegeEscalation | bool | `false` | Allow privilege escalation in the manager container |
+| securityContext.capabilities | object | `{"drop":["ALL"]}` | Linux capabilities for the manager container |
+| securityContext.capabilities.drop | list | `["ALL"]` | Capabilities to drop |
+| serviceAccount | object | `{"annotations":{},"automount":true,"create":true,"name":""}` | ServiceAccount for the operator |
 | serviceAccount.annotations | object | `{}` | Annotations for the ServiceAccount |
 | serviceAccount.automount | bool | `true` | Automount API credentials |
 | serviceAccount.create | bool | `true` | Create a ServiceAccount for the operator |

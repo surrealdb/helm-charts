@@ -1,0 +1,35 @@
+affinity: {}
+crdGroup: ""
+fullnameOverride: ""
+image:
+    pullPolicy: IfNotPresent
+    repository: ghcr.io/surrealdb/surrealdb-operator
+    tag: 0.1.0
+imagePullSecrets: []
+nameOverride: ""
+nodeSelector: {}
+podAnnotations: {}
+podLabels: {}
+podSecurityContext:
+    runAsNonRoot: true
+replicaCount: 1
+resources:
+    limits:
+        cpu: 500m
+        memory: 128Mi
+    requests:
+        cpu: 10m
+        memory: 64Mi
+rustLog: info
+securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+        drop:
+            - ALL
+serviceAccount:
+    annotations: {}
+    automount: true
+    create: true
+    name: ""
+tolerations: []
+watchAllNamespaces: true

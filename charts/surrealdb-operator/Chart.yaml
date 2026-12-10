@@ -1,0 +1,19 @@
+apiVersion: v2
+appVersion: 0.1.0
+description: Kubernetes operator for SurrealDB.
+home: https://github.com/surrealdb/helm-charts
+icon: https://raw.githubusercontent.com/surrealdb/surrealdb/main/img/icon.png
+keywords:
+    - surrealdb
+    - surreal
+    - operator
+    - surrealds
+kubeVersion: '>=1.34.0-0'
+maintainers:
+    - name: surrealdb
+      url: https://github.com/surrealdb
+name: surrealdb-operator
+sources:
+    - https://github.com/surrealdb/helm-charts
+type: application
+version: 0.10.5

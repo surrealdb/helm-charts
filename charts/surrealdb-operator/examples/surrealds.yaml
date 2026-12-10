@@ -1,0 +1,86 @@
+# A single-node SurrealDS group running SurrealDB Enterprise on S3.
+#
+# One StatefulSet, no peers, one copy of the data on the node's volume. Writes
+# are acknowledged once they are on that volume and reach object storage shortly
+# after. A roll or a drain is a stop-start of the only node, so expect downtime. The group may grow later (raise `replicas` and extend the TLS
+# Secret first), but once it has had more than one node it can never go back to
+# one.
+#
+# Needs, in the namespace the group is created in:
+#
+# 1. A Node labelled `topology.kubernetes.io/zone`, and a StorageClass that
+#    binds `WaitForFirstConsumer` (set it as `storageClassName` below).
+#
+# 2. The licence, which the image checks at startup. As a key, which the image
+#    validates against the licence service, through `SURREAL_LICENSE_KEY`:
+#
+#      kubectl create secret generic surrealdb-licence \
+#        --from-literal=key=<your licence key>
+#
+#    Or, from 4.0.1 on, as a signed licence file, which needs no network access
+#    and a licence with the offline entitlement. Replace the `env` entry below
+#    with `licenseFile: {secretRef: {name: surrealdb-licence}}`, and create the
+#    Secret from the file:
+#
+#      kubectl create secret generic surrealdb-licence \
+#        --from-file=license.lic=<path to your licence file>
+#
+# 3. The root user:
+#
+#      kubectl create secret generic surrealds-root \
+#        --from-literal=username=root --from-literal=password=<a password>
+#
+# 4. Credentials for the S3 bucket named below:
+#
+#      kubectl create secret generic surrealds-s3 \
+#        --from-literal=AWS_ACCESS_KEY_ID=<key id> \
+#        --from-literal=AWS_SECRET_ACCESS_KEY=<secret key>
+#
+#    On EKS, attach the bucket policy to the pod's service account instead and
+#    drop `credentialsSecretRef`.
+#
+# 5. The TLS Secret the node uses to authenticate itself and its peers. Node
+#    `id` presents the server name `shale-<id>`; this one covers node 1:
+#
+#      openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=surrealds-ca" \
+#        -keyout ca.key -out ca.crt
+#      openssl req -newkey rsa:2048 -nodes -subj "/CN=shale-1" \
+#        -keyout node-1.key -out node-1.csr
+#      printf 'subjectAltName=DNS:shale-1\n' > node-1.ext
+#      openssl x509 -req -days 3650 -in node-1.csr -CA ca.crt -CAkey ca.key \
+#        -CAcreateserial -extfile node-1.ext -out node-1.crt
+#      kubectl create secret generic surrealds-tls \
+#        --from-file=ca.crt --from-file=node-1.crt --from-file=node-1.key
+#
+# `image` is any SurrealDB Enterprise release with SurrealDS support: the 3.3
+# line and later. The 3.2 line has none.
+apiVersion: operator.surrealdb.com/v1alpha1
+kind: SurrealDS
+metadata:
+  name: surrealds
+spec:
+  image: docker.io/surrealdb/surrealdb-enterprise:v4.1.0
+  replicas: 1
+  rootCredentials:
+    secretRef:
+      name: surrealds-root
+  env:
+    - name: SURREAL_LICENSE_KEY
+      valueFrom:
+        secretKeyRef:
+          name: surrealdb-licence
+          key: key
+  shale:
+    volumeClaimTemplate:
+      # storageClassName: <a StorageClass that binds WaitForFirstConsumer>
+      resources:
+        requests:
+          storage: 10Gi
+    tlsSecretRef:
+      name: surrealds-tls
+    s3:
+      bucket: <your bucket>
+      prefix: surrealds
+      region: <your region>
+      credentialsSecretRef:
+        name: surrealds-s3

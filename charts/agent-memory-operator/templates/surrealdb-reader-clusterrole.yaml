@@ -1,0 +1,27 @@
+{{- if .Values.surrealdbRefSupport.enabled }}
+{{- /*
+  Mirrors config/agent-memory-operator/rbac/surrealdb_reader_role.yaml; keep the
+  two in sync.
+
+  Needed only by AgentMemory resources using `spec.surrealdbRef`. With
+  surrealdbRefSupport.enabled=false the operator holds no permission at all on
+  `surrealds`.
+*/}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "agent-memory-operator.fullname" . }}-surrealdb-reader
+  labels:
+    {{- include "agent-memory-operator.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rbac
+rules:
+  - apiGroups:
+      - operator.surrealdb.com
+    resources:
+      - surrealds
+    verbs:
+      - get
+      - list
+      - patch
+      - watch
+{{- end }}

@@ -1,0 +1,6 @@
+# chart-testing values. `image.tag` is left unset so `_helpers.tpl` resolves
+# `.Chart.AppVersion`: `ct lint` renders against the committed appVersion, and
+# `ct install` on surrealdb/helm-charts pulls the released version stamped at
+# package time.
+image:
+  repository: ghcr.io/surrealdb/agent-memory-operator

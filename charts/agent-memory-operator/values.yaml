@@ -1,0 +1,96 @@
+# Default values for agent-memory-operator.
+#
+# The operator always runs as one replica replaced with the Recreate strategy:
+# it runs no leader election, so two replicas, even briefly during a rolling
+# update, would reconcile the same AgentMemory at once.
+
+# image -- Operator image
+image:
+  # image.repository -- Operator image repository
+  repository: ghcr.io/surrealdb/agent-memory-operator
+  # image.pullPolicy -- Image pull policy
+  pullPolicy: IfNotPresent
+  # image.tag -- Overrides the image tag whose default is the chart appVersion
+  tag: ""
+
+# imagePullSecrets -- Optional image pull secrets for private registries (empty by default)
+imagePullSecrets: []
+# nameOverride -- Override the chart name
+nameOverride: ""
+# fullnameOverride -- Override the full release name
+fullnameOverride: ""
+
+# serviceAccount -- ServiceAccount for the operator
+serviceAccount:
+  # serviceAccount.create -- Create a ServiceAccount for the operator
+  create: true
+  # serviceAccount.automount -- Automount API credentials
+  automount: true
+  # serviceAccount.annotations -- Annotations for the ServiceAccount
+  annotations: {}
+  # serviceAccount.name -- Name of an existing ServiceAccount to use (when create=false)
+  name: ""
+
+# podAnnotations -- Extra pod annotations
+podAnnotations: {}
+# podLabels -- Extra pod labels
+podLabels: {}
+
+# podSecurityContext -- Pod security context for the operator. Meets the `restricted` Pod Security Standard.
+podSecurityContext:
+  # podSecurityContext.runAsNonRoot -- Require the operator to run as a non-root user
+  runAsNonRoot: true
+  # podSecurityContext.seccompProfile -- Seccomp profile for the operator pod
+  seccompProfile:
+    # podSecurityContext.seccompProfile.type -- Seccomp profile type
+    type: RuntimeDefault
+
+# securityContext -- Container security context for the operator, which writes no files
+securityContext:
+  # securityContext.allowPrivilegeEscalation -- Allow privilege escalation
+  allowPrivilegeEscalation: false
+  # securityContext.readOnlyRootFilesystem -- Mount the root filesystem read-only
+  readOnlyRootFilesystem: true
+  # securityContext.capabilities -- Linux capabilities
+  capabilities:
+    # securityContext.capabilities.drop -- Capabilities to drop
+    drop:
+      - ALL
+
+# watchAllNamespaces -- When true, set WATCH_ALL_NAMESPACES=true on the manager
+watchAllNamespaces: true
+
+# rustLog -- RUST_LOG value for the manager container, for example `info,agent_memory_operator=debug`
+rustLog: info
+
+# surrealdbRefSupport -- Access to SurrealDS resources (`operator.surrealdb.com`)
+surrealdbRefSupport:
+  # surrealdbRefSupport.enabled -- Grant read and label access to SurrealDS resources. Required only for AgentMemory resources that use `spec.surrealdbRef`. Set to false when every AgentMemory uses `spec.surrealdb` with an explicit endpoint: the operator then needs no permission on `surrealds`, and reports NotFound on an AgentMemory that uses a surrealdbRef anyway.
+  enabled: true
+
+# secretRolloutSupport -- Rolling pods when a referenced Secret changes
+secretRolloutSupport:
+  # secretRolloutSupport.enabled -- Grant get/list/watch on Secrets, so the operator rolls an AgentMemory's pods when a Secret they reference is written (for example by an External Secrets Operator rotation). The operator only requests Secret metadata, never a value, but RBAC cannot grant metadata alone. Set to false to hold no Secret permission: a rotated Secret then takes effect at the next pod restart.
+  enabled: true
+
+# resources -- Manager container resources
+resources:
+  # resources.limits -- Resource limits
+  limits:
+    # resources.limits.cpu -- CPU limit
+    cpu: 500m
+    # resources.limits.memory -- Memory limit
+    memory: 128Mi
+  # resources.requests -- Resource requests
+  requests:
+    # resources.requests.cpu -- CPU request
+    cpu: 10m
+    # resources.requests.memory -- Memory request
+    memory: 64Mi
+
+# nodeSelector -- Node selector for the operator pod
+nodeSelector: {}
+# tolerations -- Tolerations for the operator pod
+tolerations: []
+# affinity -- Affinity for the operator pod
+affinity: {}

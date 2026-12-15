@@ -1,0 +1,26 @@
+agent-memory-operator {{ .Chart.Version }} installed in namespace {{ .Release.Namespace }}.
+
+CRDs are applied from this chart's crds/ directory on first `helm install` only.
+On upgrade across versions that change CRDs, apply the new chart's crds/ with kubectl
+before `helm upgrade`.
+
+Default operator image: {{ include "agent-memory-operator.image" . }}
+
+{{ if .Values.surrealdbRefSupport.enabled -}}
+AgentMemory resources may use either `spec.surrealdbRef` (a SurrealDS CR managed
+by the SurrealDB operator, which must be installed) or `spec.surrealdb` (an
+explicit endpoint, needing nothing else).
+{{- else -}}
+RBAC for `spec.surrealdbRef` is disabled (surrealdbRefSupport.enabled=false), so
+AgentMemory resources must use `spec.surrealdb` with an explicit endpoint.
+{{- end }}
+
+{{ if .Values.secretRolloutSupport.enabled -}}
+A write to a Secret an AgentMemory's pods reference rolls those pods.
+{{- else -}}
+Secret RBAC is disabled (secretRolloutSupport.enabled=false), so a rotated
+Secret takes effect at the next pod restart.
+{{- end }}
+
+Next steps:
+  kubectl get deployment -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}

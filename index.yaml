@@ -1,5 +1,31 @@
 apiVersion: v1
 entries:
+  agent-memory-operator:
+  - annotations:
+      licenses: Apache-2.0
+    apiVersion: v2
+    appVersion: 1.2.0
+    created: "2026-12-15T01:13:27.949477833Z"
+    description: Kubernetes operator for Agent Memory (the AgentMemory custom resource).
+    digest: f5032b60e1a41804b00db09535be877185a12103705f6ad2e51d684cf39c9fa3
+    home: https://github.com/surrealdb/helm-charts
+    icon: https://raw.githubusercontent.com/surrealdb/surrealdb/main/img/icon.png
+    keywords:
+    - agent-memory
+    - surrealdb
+    - surreal
+    - operator
+    kubeVersion: '>=1.34.0-0'
+    maintainers:
+    - name: surrealdb
+      url: https://github.com/surrealdb
+    name: agent-memory-operator
+    sources:
+    - https://github.com/surrealdb/helm-charts
+    type: application
+    urls:
+    - https://github.com/surrealdb/helm-charts/releases/download/agent-memory-operator-1.2.0/agent-memory-operator-1.2.0.tgz
+    version: 1.2.0
   surrealdb:
   - apiVersion: v2
     appVersion: 2.6.5
@@ -467,4 +493,4 @@ entries:
     urls:
     - https://github.com/surrealdb/helm-charts/releases/download/surrealdb-operator-0.10.5/surrealdb-operator-0.10.5.tgz
     version: 0.10.5
-generated: "2026-12-10T14:30:56.712804138Z"
+generated: "2026-12-15T01:13:27.949521169Z"

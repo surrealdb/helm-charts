@@ -1,6 +1,6 @@
 # agent-memory-operator Helm chart
 
-![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-informational?style=for-the-badge) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=for-the-badge) ![AppVersion: 1.2.0](https://img.shields.io/badge/AppVersion-1.2.0-informational?style=for-the-badge)
+![Version: 1.2.1](https://img.shields.io/badge/Version-1.2.1-informational?style=for-the-badge) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=for-the-badge) ![AppVersion: 1.2.1](https://img.shields.io/badge/AppVersion-1.2.1-informational?style=for-the-badge)
 
 Kubernetes operator for the `AgentMemory` custom resource (`agentmemories.operator.surrealdb.com`), which deploys Agent Memory's four roles: the user API, the management API, the worker and the scheduler.
 

@@ -1,7 +1,7 @@
 annotations:
   licenses: Apache-2.0
 apiVersion: v2
-appVersion: 1.2.0
+appVersion: 1.2.1
 description: Kubernetes operator for Agent Memory (the AgentMemory custom resource).
 home: https://github.com/surrealdb/helm-charts
 icon: https://raw.githubusercontent.com/surrealdb/surrealdb/main/img/icon.png
@@ -18,4 +18,4 @@ name: agent-memory-operator
 sources:
   - https://github.com/surrealdb/helm-charts
 type: application
-version: 1.2.0
+version: 1.2.1

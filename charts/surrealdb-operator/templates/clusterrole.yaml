@@ -110,6 +110,9 @@ rules:
       - get
       - list
       - watch
+  # `delete` is for the `Delete` deletion policy: its finalizer deletes the
+  # group's node pods, which an orphaning StatefulSet delete leaves behind,
+  # before its last claim scan.
   - apiGroups:
       - ""
     resources:
@@ -117,6 +120,7 @@ rules:
     verbs:
       - get
       - list
+      - delete
   # Note: `nodes` is intentionally NOT in this ClusterRole. It is cluster-scoped
   # and a `RoleBinding` (the per-namespace operator deploy pattern) cannot
   # grant access to cluster-scoped resources regardless of what the role lists,

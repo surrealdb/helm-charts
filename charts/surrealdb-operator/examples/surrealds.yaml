@@ -52,6 +52,27 @@
 #      kubectl create secret generic surrealds-tls \
 #        --from-file=ca.crt --from-file=node-1.crt --from-file=node-1.key
 #
+#    Or, with cert-manager, issue one Certificate per node and replace
+#    `tlsSecretRef` below with `nodeTlsSecrets: {nameTemplate: surrealds-shale-{id}-tls}`:
+#
+#      apiVersion: cert-manager.io/v1
+#      kind: Certificate
+#      metadata:
+#        name: surrealds-shale-1
+#      spec:
+#        secretName: surrealds-shale-1-tls
+#        commonName: shale-1
+#        dnsNames: [shale-1]
+#        usages: [server auth, client auth]
+#        privateKey: {algorithm: ECDSA, size: 256, encoding: PKCS8}
+#        issuerRef: {kind: Issuer, name: <an Issuer backed by your CA>}
+#
+#    Every node's Secret must carry the same `ca.crt`. By default a renewed
+#    certificate restarts every node in turn, so a long `duration` keeps that
+#    rare. With `peerIdentity: Name` under `nodeTlsSecrets` (an image of
+#    SurrealDB Enterprise 4.1.1 or later, and a CA used by this group alone),
+#    a renewed certificate restarts only its own node.
+#
 # `image` is any SurrealDB Enterprise release with SurrealDS support: the 3.3
 # line and later. The 3.2 line has none.
 apiVersion: operator.surrealdb.com/v1alpha1

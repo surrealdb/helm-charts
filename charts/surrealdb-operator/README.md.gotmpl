@@ -51,13 +51,15 @@ image from Docker Hub, with the Secrets and TLS certificates it needs listed at 
 
 ## Upgrade
 
-Helm does **not** upgrade or delete CRDs on `helm upgrade` / `helm uninstall`. When a chart version includes CRD changes:
+Helm does **not** upgrade or delete CRDs on `helm upgrade` / `helm uninstall`. When a chart version includes CRD changes, apply them first. `helm install` wrote the CRD under its own field manager, so the apply takes ownership with `--force-conflicts`:
 
 ```bash
 helm pull surrealdb/surrealdb-operator --untar
-kubectl apply --server-side -f surrealdb-operator/crds/
+kubectl apply --server-side --force-conflicts -f surrealdb-operator/crds/
 helm upgrade surrealdb-operator surrealdb/surrealdb-operator -n surrealdb-operator-system
 ```
+
+`helm install` created the CRDs, so Helm owns their fields. `--force-conflicts` lets the server-side apply take them over; without it the apply stops with a conflict on `.spec.versions`.
 
 Uninstalling the chart does not remove CRDs or existing custom resources.
 
@@ -86,6 +88,24 @@ kubectl patch surrealdbs/<name> -n <namespace> --type=merge \
 kubectl delete statefulset,deployment,service,configmap,pvc \
   -n <namespace> -l app.kubernetes.io/instance=<name>
 ```
+
+## Pod security
+
+The operator pod meets the Pod Security Standard `restricted` profile as
+installed: it runs as a non-root user with the `RuntimeDefault` seccomp profile,
+no privilege escalation, every capability dropped and a read-only root
+filesystem. The chart sets no UID or GID. The pod runs as the image's numeric
+non-root user (UID and GID 65532), or as the UID a platform assigns, such as
+OpenShift's `restricted-v2` SCC, which admits only UIDs from the namespace's
+range. Enforce the profile on the namespace you install into:
+
+```bash
+kubectl label namespace surrealdb-operator-system \
+  pod-security.kubernetes.io/enforce=restricted
+```
+
+`podSecurityContext` and `securityContext` stay overridable. Helm merges what you
+set with the defaults key by key, so setting one key keeps the others.
 
 ## Sandbox API group
 

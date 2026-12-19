@@ -1,6 +1,6 @@
 # surrealdb-operator Helm Chart
 
-![Version: 0.10.5](https://img.shields.io/badge/Version-0.10.5-informational?style=for-the-badge) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=for-the-badge) ![AppVersion: 0.1.0](https://img.shields.io/badge/AppVersion-0.1.0-informational?style=for-the-badge)
+![Version: 0.16.0](https://img.shields.io/badge/Version-0.16.0-informational?style=for-the-badge) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=for-the-badge) ![AppVersion: 0.2.0](https://img.shields.io/badge/AppVersion-0.2.0-informational?style=for-the-badge)
 
 Kubernetes operator for SurrealDB.
 
@@ -49,13 +49,15 @@ image from Docker Hub, with the Secrets and TLS certificates it needs listed at 
 
 ## Upgrade
 
-Helm does **not** upgrade or delete CRDs on `helm upgrade` / `helm uninstall`. When a chart version includes CRD changes:
+Helm does **not** upgrade or delete CRDs on `helm upgrade` / `helm uninstall`. When a chart version includes CRD changes, apply them first. `helm install` wrote the CRD under its own field manager, so the apply takes ownership with `--force-conflicts`:
 
 ```bash
 helm pull surrealdb/surrealdb-operator --untar
-kubectl apply --server-side -f surrealdb-operator/crds/
+kubectl apply --server-side --force-conflicts -f surrealdb-operator/crds/
 helm upgrade surrealdb-operator surrealdb/surrealdb-operator -n surrealdb-operator-system
 ```
+
+`helm install` created the CRDs, so Helm owns their fields. `--force-conflicts` lets the server-side apply take them over; without it the apply stops with a conflict on `.spec.versions`.
 
 Uninstalling the chart does not remove CRDs or existing custom resources.
 
@@ -85,6 +87,24 @@ kubectl delete statefulset,deployment,service,configmap,pvc \
   -n <namespace> -l app.kubernetes.io/instance=<name>
 ```
 
+## Pod security
+
+The operator pod meets the Pod Security Standard `restricted` profile as
+installed: it runs as a non-root user with the `RuntimeDefault` seccomp profile,
+no privilege escalation, every capability dropped and a read-only root
+filesystem. The chart sets no UID or GID. The pod runs as the image's numeric
+non-root user (UID and GID 65532), or as the UID a platform assigns, such as
+OpenShift's `restricted-v2` SCC, which admits only UIDs from the namespace's
+range. Enforce the profile on the namespace you install into:
+
+```bash
+kubectl label namespace surrealdb-operator-system \
+  pod-security.kubernetes.io/enforce=restricted
+```
+
+`podSecurityContext` and `securityContext` stay overridable. Helm merges what you
+set with the defaults key by key, so setting one key keeps the others.
+
 ## Sandbox API group
 
 The operator watches one CRD API group, set by `crdGroup` / `CRD_GROUP`
@@ -111,17 +131,19 @@ ClusterRole is not rewritten.
 | affinity | object | `{}` | Affinity for the operator pod |
 | crdGroup | string | `""` | API group the operator watches. Empty keeps the production group `operator.surrealdb.com`. Sandbox installs that install CRDs under a rewritten group must set this to that group. The chart ClusterRole stays on the production group; grant a Role or ClusterRole whose `apiGroups` match `crdGroup` in the sandbox. |
 | fullnameOverride | string | `""` | Override the full release name |
-| image | object | `{"pullPolicy":"IfNotPresent","repository":"ghcr.io/surrealdb/surrealdb-operator","tag":"0.1.0"}` | Operator image |
+| image | object | `{"pullPolicy":"IfNotPresent","repository":"ghcr.io/surrealdb/surrealdb-operator","tag":"0.2.0"}` | Operator image |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | image.repository | string | `"ghcr.io/surrealdb/surrealdb-operator"` | Operator image repository |
-| image.tag | string | `"0.1.0"` | Overrides the image tag whose default is the chart appVersion |
+| image.tag | string | `"0.2.0"` | Overrides the image tag whose default is the chart appVersion |
 | imagePullSecrets | list | `[]` | Optional image pull secrets for private registries (empty by default) |
 | nameOverride | string | `""` | Override the chart name |
 | nodeSelector | object | `{}` | Node selector for the operator pod |
 | podAnnotations | object | `{}` | Extra pod annotations |
 | podLabels | object | `{}` | Extra pod labels |
-| podSecurityContext | object | `{"runAsNonRoot":true}` | Pod security context for the operator pod |
+| podSecurityContext | object | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context for the operator pod. Meets the `restricted` Pod Security Standard without pinning UID/GID (runs as image UID 65532 or a platform-assigned UID). |
 | podSecurityContext.runAsNonRoot | bool | `true` | Require the operator to run as a non-root user |
+| podSecurityContext.seccompProfile | object | `{"type":"RuntimeDefault"}` | Seccomp profile for the operator pod |
+| podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` | Seccomp profile type |
 | replicaCount | int | `1` | Number of operator replicas |
 | resources | object | `{"limits":{"cpu":"500m","memory":"128Mi"},"requests":{"cpu":"10m","memory":"64Mi"}}` | Resource requests and limits for the manager container |
 | resources.limits | object | `{"cpu":"500m","memory":"128Mi"}` | Resource limits for the manager container |
@@ -131,10 +153,11 @@ ClusterRole is not rewritten.
 | resources.requests.cpu | string | `"10m"` | CPU request |
 | resources.requests.memory | string | `"64Mi"` | Memory request |
 | rustLog | string | `"info"` | RUST_LOG value for the manager container Example: info,surrealdb_operator=debug |
-| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}` | Container security context for the manager container |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}` | Container security context for the manager container, which meets `restricted` and writes no files |
 | securityContext.allowPrivilegeEscalation | bool | `false` | Allow privilege escalation in the manager container |
 | securityContext.capabilities | object | `{"drop":["ALL"]}` | Linux capabilities for the manager container |
 | securityContext.capabilities.drop | list | `["ALL"]` | Capabilities to drop |
+| securityContext.readOnlyRootFilesystem | bool | `true` | Mount the root filesystem read-only |
 | serviceAccount | object | `{"annotations":{},"automount":true,"create":true,"name":""}` | ServiceAccount for the operator |
 | serviceAccount.annotations | object | `{}` | Annotations for the ServiceAccount |
 | serviceAccount.automount | bool | `true` | Automount API credentials |

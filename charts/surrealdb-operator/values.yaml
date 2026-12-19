@@ -10,7 +10,7 @@ image:
   # image.pullPolicy -- Image pull policy
   pullPolicy: IfNotPresent
   # image.tag -- Overrides the image tag whose default is the chart appVersion
-  tag: 0.1.0
+  tag: 0.2.0
 
 # imagePullSecrets -- Optional image pull secrets for private registries (empty by default)
 imagePullSecrets: []
@@ -35,15 +35,21 @@ podAnnotations: {}
 # podLabels -- Extra pod labels
 podLabels: {}
 
-# podSecurityContext -- Pod security context for the operator pod
+# podSecurityContext -- Pod security context for the operator pod. Meets the `restricted` Pod Security Standard without pinning UID/GID (runs as image UID 65532 or a platform-assigned UID).
 podSecurityContext:
   # podSecurityContext.runAsNonRoot -- Require the operator to run as a non-root user
   runAsNonRoot: true
+  # podSecurityContext.seccompProfile -- Seccomp profile for the operator pod
+  seccompProfile:
+    # podSecurityContext.seccompProfile.type -- Seccomp profile type
+    type: RuntimeDefault
 
-# securityContext -- Container security context for the manager container
+# securityContext -- Container security context for the manager container, which meets `restricted` and writes no files
 securityContext:
   # securityContext.allowPrivilegeEscalation -- Allow privilege escalation in the manager container
   allowPrivilegeEscalation: false
+  # securityContext.readOnlyRootFilesystem -- Mount the root filesystem read-only
+  readOnlyRootFilesystem: true
   # securityContext.capabilities -- Linux capabilities for the manager container
   capabilities:
     # securityContext.capabilities.drop -- Capabilities to drop

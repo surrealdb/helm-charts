@@ -44,10 +44,6 @@ jobs:
 
   lint-docs:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: write
-      id-token: write
     needs: lint-chart
     steps:
       - name: Checkout
@@ -60,10 +56,6 @@ jobs:
 
   validate-manifests:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: write
-      id-token: write
     needs:
       - lint-chart
       - lint-docs
@@ -159,10 +151,6 @@ jobs:
   install-chart:
     name: install-chart
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: write
-      id-token: write
     needs:
       - lint-chart
       - lint-docs
@@ -201,10 +189,6 @@ jobs:
       - install-chart
       - e2e-test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      packages: write
-      id-token: write
     timeout-minutes: 1
     if: always()
     steps:
